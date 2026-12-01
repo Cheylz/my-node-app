@@ -1,3 +1,5 @@
 node_modules/
 .env
 .DS_Store
+lab16/library.log
+laba/operations.log

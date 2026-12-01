@@ -1,0 +1,5 @@
+[2026-12-01 08:26:37] LIST query={} найдено=15
+[2026-12-01 08:40:38] CREATE id=101 "Новая книга" user=admin@example.com
+[2026-12-01 08:41:55] REVIEW book=1 user=admin@example.com rating=5
+[2026-12-01 08:42:46] EXPORT format=csv user=admin@example.com
+[2026-12-01 08:45:21] IMPORT импортировано=1 пропущено=0 ошибок=0 user=admin@example.com

@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Точка входа
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+exec java -jar "$DIR/build/libs/my-cli-1.0.0-all.jar" "$@"

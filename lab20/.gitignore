@@ -1,0 +1,5 @@
+# создаётся при запуске
+certs/
+data/
+access.log
+large-file.json

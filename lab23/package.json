@@ -1,0 +1,24 @@
+{
+  "name": "lab23-mongodb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторная работа 23: MongoDB средствами Node.js",
+  "type": "commonjs",
+  "scripts": {
+    "task1": "node mongodb-connect.js",
+    "task2": "node mongodb-crud.js",
+    "task3": "node mongodb-advanced.js",
+    "task4": "node mongodb-transactions.js",
+    "start": "node service/server.js"
+  },
+  "dependencies": {
+    "@koa/router": "^15.7.1",
+    "dotenv": "^16.4.7",
+    "joi": "^18.3.2",
+    "koa": "^3.3.0",
+    "koa-bodyparser": "^4.4.1",
+    "mongodb": "^6.12.0",
+    "mongodb-memory-server": "^10.1.4",
+    "ws": "^8.18.0"
+  }
+}

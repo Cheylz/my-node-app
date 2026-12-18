@@ -1,0 +1,9 @@
+node_modules
+coverage
+task5/uploads
+task1
+task2
+task3
+task4
+.env
+.git

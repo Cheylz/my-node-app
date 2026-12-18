@@ -1,0 +1,111 @@
+name: Lab24 CI/CD
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'lab24/**'
+      - '.github/workflows/lab24-ci.yml'
+  pull_request:
+    paths:
+      - 'lab24/**'
+      - '.github/workflows/lab24-ci.yml'
+
+permissions:
+  contents: read
+
+env:
+  WORKDIR: lab24
+  IMAGE_NAME: lab24-users-api
+
+jobs:
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab24/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    name: Tests & Coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab24/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab24-coverage
+          path: lab24/coverage
+          retention-days: 14
+
+  docker:
+    name: Build & Push Docker image
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute image reference
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${IMAGE_NAME}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: lab24
+          file: lab24/task5/docker/Dockerfile
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-staging:
+    name: Deploy to staging
+    needs: docker
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Compute image reference
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${IMAGE_NAME}:${{ github.sha }}" >> "$GITHUB_ENV"
+      - name: Trigger staging deployment
+        env:
+          STAGING_DEPLOY_WEBHOOK: ${{ secrets.STAGING_DEPLOY_WEBHOOK }}
+        run: |
+          echo "Deploy $IMAGE to staging"
+          if [ -n "$STAGING_DEPLOY_WEBHOOK" ]; then
+            curl -fsS -X POST \
+              -H "Content-Type: application/json" \
+              -d "{\"image\":\"$IMAGE\"}" \
+              "$STAGING_DEPLOY_WEBHOOK"
+          else
+            echo "STAGING_DEPLOY_WEBHOOK is not configured, skip remote trigger"
+          fi

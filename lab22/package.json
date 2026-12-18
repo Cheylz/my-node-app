@@ -1,0 +1,23 @@
+{
+  "name": "lab22-mssql",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторная работа 22: SQL Server (SSMS) и Node.js",
+  "scripts": {
+    "env": "node show-env.js",
+    "task1": "node mysql-connect.js",
+    "task2": "node mysql-crud.js",
+    "task3": "node mysql-errors.js",
+    "task4": "node mysql-dao.js",
+    "start": "node service/server.js",
+    "migrate": "node service/migrate.js",
+    "migrate:rollback": "node service/migrate.js rollback"
+  },
+  "dependencies": {
+    "@koa/router": "^13.1.0",
+    "dotenv": "^16.4.5",
+    "koa": "^2.15.3",
+    "koa-bodyparser": "^4.4.1",
+    "mssql": "^11.0.1"
+  }
+}
